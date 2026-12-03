@@ -85,8 +85,14 @@
 #include <Arduino.h>
 #include "hal/ESP8266I2C.hpp"
 #include "drivers/display/SSD1306.hpp"
+#include "kernel/backends/arduino/ArduinoDelay.hpp"
 #include "utils/graphics/graphics.hpp"
 #include "services/animations/SharinganService.hpp" // <-- Include it here
+
+namespace {
+kernel::ArduinoDelay arduinoDelay;
+kernel::IDelay& frameDelay = arduinoDelay;
+}
 
 ESP8266I2C i2c(Wire, 0x3C); 
 drivers::display::SSD1306<64, 128, 8> display(i2c); 
@@ -109,6 +115,6 @@ void loop() {
     // Blast it to the screen
     display.update(frameBuffer); 
     
-    // 10ms delay = extremely fast, aggressive spin
-    delay(10); 
+    // Pause 10 ms between frames using the selected runtime backend.
+    frameDelay.delayMs(10);
 }
